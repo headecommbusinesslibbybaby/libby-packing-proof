@@ -11,14 +11,26 @@
       theme: {
         extend: {
           colors: {
-            'success': '#1E6B47', 'on-success': '#FFFFFF', 'success-container': '#D8F3E5', 'on-success-container': '#0E3B25',
-            'warning': '#9A5B00', 'on-warning': '#FFFFFF', 'warning-container': '#FFECDC', 'on-warning-container': '#5C3400',
-            'light-primary': '#604D41', 'light-on-primary': '#FFFFFF', 'light-primary-container': '#7A6558', 'light-on-primary-container': '#FFE5D6',
-            'light-error': '#BA1A1A', 'light-on-error': '#FFFFFF', 'light-error-container': '#FFDAD6', 'light-on-error-container': '#93000A',
-            'light-surface': '#F7FAF4', 'light-surface-container-lowest': '#FFFFFF', 'light-surface-container-low': '#F1F5EF',
-            'light-surface-container': '#ECEFE9', 'light-surface-container-high': '#E6E9E3', 'light-on-surface': '#191D19',
-            'light-surface-variant': '#EFE0D8', 'light-on-surface-variant': '#4E453F', 'light-outline': '#80756E',
-            'light-outline-variant': '#D2C4BC', 'light-inverse-surface': '#2D312E', 'light-inverse-on-surface': '#EFF2EC',
+            'success': '#1E6B47', 'on-success': '#FFFFFF',
+            'success-container': '#D8F3E5', 'on-success-container': '#0E3B25',
+            'warning': '#9A5B00', 'on-warning': '#FFFFFF',
+            'warning-container': '#FFECDC', 'on-warning-container': '#5C3400',
+            'light-primary': '#604D41', 'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#7A6558', 'light-on-primary-container': '#FFE5D6',
+            'light-error': '#BA1A1A', 'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6', 'light-on-error-container': '#93000A',
+            'light-surface': '#F7FAF4',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F1F5EF',
+            'light-surface-container': '#ECEFE9',
+            'light-surface-container-high': '#E6E9E3',
+            'light-on-surface': '#191D19',
+            'light-surface-variant': '#EFE0D8',
+            'light-on-surface-variant': '#4E453F',
+            'light-outline': '#80756E',
+            'light-outline-variant': '#D2C4BC',
+            'light-inverse-surface': '#2D312E',
+            'light-inverse-on-surface': '#EFF2EC',
           },
         },
       },
@@ -36,391 +48,685 @@
   <style>
     * { box-sizing: border-box; }
     body { -webkit-tap-highlight-color: transparent; }
-    .material-symbols-outlined { display: inline-block; line-height: 1; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-    video { display: block; width: 100%; height: auto; }
-    #rec-canvas { position: fixed; left: -9999px; top: -9999px; }
-    #rec-video { position: fixed; left: -9999px; top: -9999px; }
-    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+    .material-symbols-outlined {
+      display: inline-block; line-height: 1; vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    video { display: block; }
+
+    /* Canvas & video untuk recording — disembunyikan dari layar */
+    #rec-canvas { position: fixed; left: -9999px; top: -9999px; width: 640px; height: 480px; }
+    #rec-video  { position: fixed; left: -9999px; top: -9999px; }
+
+    .modal {
+      display: none; position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center; justify-content: center;
+    }
     .modal.active { display: flex; }
-    .modal-content { background: white; padding: 24px; border-radius: 12px; max-width: 400px; width: 90%; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #604D41; color: white; padding: 12px 20px; border-radius: 6px; font-size: 14px; z-index: 2000; }
+    .modal-content {
+      background: white; padding: 24px; border-radius: 12px;
+      max-width: 400px; width: 90%;
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%;
+      transform: translateX(-50%);
+      background: #604D41; color: white;
+      padding: 12px 20px; border-radius: 6px;
+      font-size: 14px; z-index: 2000;
+      white-space: nowrap;
+    }
+    .rec-pulse { animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    @keyframes spin  { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    .spinning { animation: spin 1.2s linear infinite; }
   </style>
 </head>
-<body class="bg-light-surface">
+
+<body class="bg-light-surface" style="font-family:'Instrument Sans',sans-serif;">
   <div class="min-h-screen flex flex-col">
-    
+
     <!-- HEADER -->
-    <div class="bg-light-primary text-light-on-primary p-4 flex items-center justify-between">
+    <div class="bg-light-primary text-light-on-primary px-4 py-3 flex items-center justify-between">
       <div>
-        <h1 class="text-lg font-bold" id="header-title">Libby Packing Proof</h1>
-        <p class="text-sm opacity-90" id="header-user">-</p>
+        <h1 class="text-base font-bold" id="header-title">Libby Packing Proof</h1>
+        <p class="text-xs opacity-80" id="header-user">-</p>
       </div>
-      <button onclick="showSetupModal()" class="p-2 hover:bg-opacity-80"><span class="material-symbols-outlined">settings</span></button>
+      <button onclick="showSetupModal()" class="p-2">
+        <span class="material-symbols-outlined">settings</span>
+      </button>
     </div>
 
     <!-- TAB NAVIGATION -->
-    <div class="bg-light-primary-container flex">
-      <button onclick="switchTab('rekam')" class="tab-btn flex-1 py-3 px-4 text-sm font-semibold flex items-center justify-center gap-2 border-b-2 border-light-primary" id="tab-rekam">
-        <span class="material-symbols-outlined">videocam</span> Rekam
+    <div class="bg-light-primary-container flex border-b border-light-outline-variant">
+      <button onclick="switchTab('rekam')" id="tab-rekam"
+        class="flex-1 py-3 text-sm font-semibold flex items-center justify-center gap-1 border-b-2 border-light-primary text-light-primary">
+        <span class="material-symbols-outlined text-base">videocam</span> Rekam
       </button>
-      <button onclick="switchTab('riwayat')" class="tab-btn flex-1 py-3 px-4 text-sm font-semibold flex items-center justify-center gap-2 border-b-2 border-transparent" id="tab-riwayat">
-        <span class="material-symbols-outlined">history</span> Riwayat
+      <button onclick="switchTab('riwayat')" id="tab-riwayat"
+        class="flex-1 py-3 text-sm font-semibold flex items-center justify-center gap-1 border-b-2 border-transparent text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-base">history</span> Riwayat
       </button>
     </div>
 
-    <!-- CONTENT -->
+    <!-- CONTENT AREA -->
     <div class="flex-1 overflow-y-auto">
-      
-      <!-- TAB: REKAM -->
-      <div id="tab-rekam-content" class="p-4 space-y-4">
-        
-        <!-- INPUT RESI -->
+
+      <!-- ===== TAB: REKAM ===== -->
+      <div id="tab-rekam-content" class="p-4 space-y-3">
+
+        <!-- Input resi -->
         <div>
-          <label class="block text-sm font-semibold text-light-on-surface mb-2">Nomor resi / barcode</label>
+          <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Nomor resi / barcode</label>
           <div class="flex gap-2">
-            <input id="resi-input" type="text" placeholder="Scan atau ketik nomor resi" class="flex-1 p-3 border border-light-outline rounded-lg" autocomplete="off">
-            <button onclick="processScan()" class="px-4 py-3 bg-light-primary text-white rounded-lg font-semibold">▶ Proses</button>
-          </div>
-        </div>
-
-        <!-- CAMERA / SCANNER -->
-        <div class="bg-light-on-surface text-light-surface rounded-lg aspect-video overflow-hidden flex items-center justify-center relative" id="camera-container">
-          <video id="camera-video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover;"></video>
-          <div id="camera-status" class="absolute text-center">
-            <div style="font-size: 48px; margin-bottom: 10px;">📷</div>
-            <p class="text-sm">Siapkan kamera...</p>
-          </div>
-        </div>
-
-        <!-- PRODUCT DETAIL -->
-        <div class="bg-light-surface-container p-4 rounded-lg">
-          <h3 class="text-sm font-semibold text-light-on-surface-variant mb-2">Detail pesanan aktif</h3>
-          <div id="product-detail-content">
-            <p class="text-xs text-light-on-surface-variant">Belum ada resi</p>
-          </div>
-          <div class="mt-4 space-y-2">
-            <button onclick="startRecording()" id="btn-start-rec" class="w-full bg-light-on-surface-variant text-light-surface py-2 rounded-lg font-semibold text-sm flex items-center justify-center gap-2" disabled>
-              <span class="material-symbols-outlined">fiber_manual_record</span> Mulai Rekam
-            </button>
-            <button onclick="finishRecording()" id="btn-finish-rec" class="w-full bg-light-error text-light-on-error py-2 rounded-lg font-semibold text-sm flex items-center justify-center gap-2" style="display:none;">
-              <span class="material-symbols-outlined">stop_circle</span> Selesai & simpan
+            <input id="resi-input" type="text"
+              placeholder="Scan atau ketik nomor resi"
+              class="flex-1 px-3 py-2 border border-light-outline rounded-lg text-sm"
+              autocomplete="off" autocorrect="off" spellcheck="false">
+            <button onclick="processScan()"
+              class="px-4 py-2 bg-light-primary text-white rounded-lg text-sm font-semibold">
+              ▶ Proses
             </button>
           </div>
         </div>
+
+        <!-- Kamera -->
+        <div class="rounded-xl overflow-hidden bg-black relative" style="aspect-ratio:4/3;">
+          <video id="camera-video" autoplay playsinline muted
+            style="width:100%;height:100%;object-fit:cover;"></video>
+          <div id="camera-overlay" class="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-4">
+            <span class="material-symbols-outlined text-5xl mb-2">photo_camera</span>
+            <p class="text-sm font-medium" id="camera-msg">Memuat kamera...</p>
+          </div>
+          <!-- Indikator rekam (muncul saat recording) -->
+          <div id="rec-indicator" class="absolute top-3 left-3 hidden flex items-center gap-1 bg-black/60 rounded-full px-2 py-1">
+            <div class="w-2.5 h-2.5 rounded-full bg-red-500 rec-pulse"></div>
+            <span class="text-white text-xs font-semibold" id="rec-timer">0:00</span>
+          </div>
+        </div>
+
+        <!-- Detail produk -->
+        <div class="bg-white border border-light-outline-variant rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-semibold text-light-on-surface">Detail pesanan aktif</h3>
+            <span id="resi-badge" class="text-xs text-light-on-surface-variant bg-light-surface-container px-2 py-0.5 rounded-full">Belum ada resi</span>
+          </div>
+          <div id="product-detail-content" class="text-xs text-light-on-surface-variant">
+            Scan resi untuk menampilkan detail produk.
+          </div>
+        </div>
+
+        <!-- Tombol aksi -->
+        <div class="flex gap-2">
+          <button onclick="triggerQrScan()" id="btn-scan-resi"
+            class="flex-1 py-3 border border-light-outline rounded-xl text-sm font-semibold text-light-on-surface flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-base">qr_code_scanner</span> Scan resi
+          </button>
+          <button onclick="startRecording()" id="btn-start-rec"
+            class="flex-1 py-3 bg-light-error text-light-on-error rounded-xl text-sm font-semibold flex items-center justify-center gap-2 opacity-40 cursor-not-allowed"
+            disabled>
+            <span class="material-symbols-outlined text-base">fiber_manual_record</span> Mulai rekam
+          </button>
+        </div>
+        <button onclick="finishRecording()" id="btn-finish-rec"
+          class="w-full py-3 bg-light-primary text-light-on-primary rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
+          style="display:none;">
+          <span class="material-symbols-outlined text-base">stop_circle</span> Selesai &amp; simpan
+        </button>
 
       </div>
 
-      <!-- TAB: RIWAYAT -->
+      <!-- ===== TAB: RIWAYAT ===== -->
       <div id="tab-riwayat-content" style="display:none;" class="p-4">
         <div id="log-list" class="space-y-2">
-          <p class="text-sm text-light-on-surface-variant text-center py-8">Belum ada riwayat</p>
+          <p class="text-sm text-center text-light-on-surface-variant py-10">Belum ada riwayat</p>
         </div>
       </div>
 
-    </div>
-  </div>
+    </div><!-- end content area -->
+  </div><!-- end min-h-screen -->
 
-  <!-- MODAL: SETUP -->
+  <!-- ===== ELEMEN TERSEMBUNYI UNTUK RECORDING ===== -->
+  <canvas id="rec-canvas"></canvas>
+  <video id="rec-video" muted playsinline></video>
+
+  <!-- ===== MODAL: SETUP ===== -->
   <div id="setup-modal" class="modal">
     <div class="modal-content">
-      <h2 class="text-lg font-bold text-light-primary mb-4">Setup Aplikasi</h2>
+      <h2 class="text-base font-bold text-light-primary mb-4">⚙️ Setup Aplikasi</h2>
       <div class="space-y-4">
         <div>
-          <label class="block text-sm font-semibold mb-2">Nama Anda</label>
-          <input id="setup-name" type="text" class="w-full p-2 border border-light-outline rounded-lg" placeholder="Nama staff" value="">
+          <label class="block text-sm font-semibold mb-1">Nama Anda</label>
+          <input id="setup-name" type="text" class="w-full px-3 py-2 border border-light-outline rounded-lg text-sm" placeholder="Nama staff packing">
         </div>
         <div>
-          <label class="block text-sm font-semibold mb-2">Pilih Station</label>
-          <select id="setup-station" class="w-full p-2 border border-light-outline rounded-lg">
+          <label class="block text-sm font-semibold mb-1">Pilih Station</label>
+          <select id="setup-station" class="w-full px-3 py-2 border border-light-outline rounded-lg text-sm bg-white">
             <option value="">-- Pilih Station --</option>
           </select>
         </div>
-        <div class="flex gap-2">
-          <button onclick="closeSetupModal()" class="flex-1 py-2 border border-light-outline text-light-on-surface rounded-lg font-semibold">Batal</button>
-          <button onclick="saveSetup()" class="flex-1 py-2 bg-light-primary text-light-on-primary rounded-lg font-semibold">Simpan</button>
+        <div class="flex gap-2 pt-2">
+          <button onclick="closeSetupModal()"
+            class="flex-1 py-2 border border-light-outline text-light-on-surface rounded-lg text-sm font-semibold">Batal</button>
+          <button onclick="saveSetup()"
+            class="flex-1 py-2 bg-light-primary text-light-on-primary rounded-lg text-sm font-semibold">Simpan</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: DUPLIKAT -->
+  <!-- ===== MODAL: DUPLIKAT ===== -->
   <div id="duplicate-modal" class="modal">
     <div class="modal-content">
-      <h2 class="text-lg font-bold text-light-error mb-2">⚠️ Duplikat Terdeteksi</h2>
+      <h2 class="text-base font-bold text-light-error mb-2">⚠️ Duplikat Terdeteksi</h2>
       <p class="text-sm text-light-on-surface mb-4" id="dup-message"></p>
       <div class="flex gap-2">
-        <button onclick="closeDuplicateModal()" class="flex-1 py-2 border border-light-outline rounded-lg font-semibold">Kembali</button>
-        <button onclick="confirmDuplicate()" class="flex-1 py-2 bg-light-primary text-light-on-primary rounded-lg font-semibold">Lanjutkan Rekam</button>
+        <button onclick="closeDuplicateModal()"
+          class="flex-1 py-2 border border-light-outline rounded-lg text-sm font-semibold">Kembali</button>
+        <button onclick="confirmDuplicate()"
+          class="flex-1 py-2 bg-light-primary text-light-on-primary rounded-lg text-sm font-semibold">Tetap Rekam</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: SAVING -->
+  <!-- ===== MODAL: SAVING ===== -->
   <div id="saving-modal" class="modal">
-    <div class="modal-content text-center">
-      <div style="font-size: 32px; animation: spin 1s linear infinite; margin-bottom: 10px;">⏳</div>
-      <p class="font-semibold">Menyimpan...</p>
+    <div class="modal-content text-center py-8">
+      <div class="spinning text-4xl mb-3">⏳</div>
+      <p class="font-semibold text-light-on-surface">Mengupload video...</p>
+      <p class="text-xs text-light-on-surface-variant mt-1">Jangan tutup halaman ini</p>
     </div>
   </div>
 
   <script>
-    let currentResi = null;
-    let isRecording = false;
-    let mediaRecorder = null;
-    let recordedChunks = [];
-    let cameraStream = null;
-    let canvasStream = null;
+    // ============================================================
+    // STATE
+    // ============================================================
+    let currentResi      = null;
+    let isRecording      = false;
+    let mediaRecorder    = null;
+    let recordedChunks   = [];
+    let cameraStream     = null;
+    let canvasStream     = null;
+    let recordingStart   = null;   // Date.now() saat rekam mulai
+    let timerInterval    = null;   // setInterval untuk tampilan timer
+    let qrScanActive     = false;  // apakah sedang scan QR (bukan rekam)
 
-    window.addEventListener('load', function() {
-      let saved = JSON.parse(localStorage.getItem('setupData') || '{}');
+    // ============================================================
+    // INIT
+    // ============================================================
+    window.addEventListener('load', function () {
+      // Populate dropdown station dari config.js
+      const sel = document.getElementById('setup-station');
+      CONFIG.STATIONS.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        sel.appendChild(opt);
+      });
+
+      const saved = JSON.parse(localStorage.getItem('setupData') || '{}');
       if (!saved.name || !saved.station) {
         showSetupModal();
       } else {
-        updateHeaderUser(saved.name, saved.station);
-        initCamera();
-        loadScanLog();
+        applySetup(saved);
       }
-
-      CONFIG.STATIONS.forEach(s => {
-        let opt = document.createElement('option');
-        opt.value = s;
-        opt.textContent = s;
-        document.getElementById('setup-station').appendChild(opt);
-      });
     });
 
-    function showSetupModal() { document.getElementById('setup-modal').classList.add('active'); }
-    function closeSetupModal() { document.getElementById('setup-modal').classList.remove('active'); }
-
-    function saveSetup() {
-      let name = document.getElementById('setup-name').value.trim();
-      let station = document.getElementById('setup-station').value;
-      if (!name || !station) { alert('Isi semua field'); return; }
-      localStorage.setItem('setupData', JSON.stringify({ name, station }));
-      updateHeaderUser(name, station);
-      closeSetupModal();
+    function applySetup(saved) {
+      document.getElementById('header-user').textContent = saved.name + ' — ' + saved.station;
+      document.getElementById('setup-name').value    = saved.name;
+      document.getElementById('setup-station').value = saved.station;
       initCamera();
       loadScanLog();
     }
 
-    function updateHeaderUser(name, station) {
-      document.getElementById('header-title').textContent = 'Libby Packing Proof';
-      document.getElementById('header-user').textContent = name + ' - ' + station;
+    // ============================================================
+    // SETUP MODAL
+    // ============================================================
+    function showSetupModal()  { document.getElementById('setup-modal').classList.add('active'); }
+    function closeSetupModal() { document.getElementById('setup-modal').classList.remove('active'); }
+
+    function saveSetup() {
+      const name    = document.getElementById('setup-name').value.trim();
+      const station = document.getElementById('setup-station').value;
+      if (!name)    { alert('Masukkan nama Anda'); return; }
+      if (!station) { alert('Pilih station'); return; }
+      const data = { name, station };
+      localStorage.setItem('setupData', JSON.stringify(data));
+      closeSetupModal();
+      applySetup(data);
     }
 
+    // ============================================================
+    // KAMERA
+    // ============================================================
     async function initCamera() {
+      const overlay = document.getElementById('camera-overlay');
+      const msg     = document.getElementById('camera-msg');
+
+      msg.textContent = 'Memuat kamera...';
+
       try {
         cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } },
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false
         });
-        document.getElementById('camera-video').srcObject = cameraStream;
-        document.getElementById('camera-status').style.display = 'none';
-        scanQRFromCamera();
+        const vid = document.getElementById('camera-video');
+        vid.srcObject = cameraStream;
+        await vid.play();
+
+        // Sembunyikan overlay setelah stream jalan
+        overlay.classList.add('hidden');
+
+        // Mulai scan QR terus-menerus
+        startQrLoop();
+
       } catch (err) {
-        document.getElementById('camera-status').innerHTML = '<p style="color: #BA1A1A;">❌ Kamera tidak bisa dibuka</p>';
+        overlay.classList.remove('hidden');
+        msg.textContent = '❌ Kamera tidak bisa dibuka: ' + err.message;
       }
     }
 
-    async function scanQRFromCamera() {
-      const video = document.getElementById('camera-video');
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
+    // ============================================================
+    // QR SCAN LOOP
+    // ============================================================
+    function startQrLoop() {
+      const video  = document.getElementById('camera-video');
+      const tmpCvs = document.createElement('canvas');
+      const ctx    = tmpCvs.getContext('2d');
 
-      async function scan() {
-        if (video.readyState !== video.HAVE_ENOUGH_DATA) {
-          requestAnimationFrame(scan);
+      // Hanya scan saat tidak sedang rekam dan belum ada resi aktif
+      function loop() {
+        if (isRecording || currentResi) {
+          requestAnimationFrame(loop);
           return;
         }
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
-
-        if (code && code.data) {
-          document.getElementById('resi-input').value = code.data;
-          processScan();
+        if (video.readyState < video.HAVE_ENOUGH_DATA) {
+          requestAnimationFrame(loop);
           return;
         }
 
-        requestAnimationFrame(scan);
+        tmpCvs.width  = video.videoWidth;
+        tmpCvs.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0);
+        const imgData = ctx.getImageData(0, 0, tmpCvs.width, tmpCvs.height);
+        const code    = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+
+        if (code && code.data.trim()) {
+          const resiInput = document.getElementById('resi-input');
+          if (resiInput.value !== code.data.trim()) {
+            resiInput.value = code.data.trim();
+            processScan();
+            return; // stop loop, akan resume dari confirmDuplicate atau setelah finish
+          }
+        }
+
+        requestAnimationFrame(loop);
       }
-      scan();
+
+      requestAnimationFrame(loop);
     }
 
+    function triggerQrScan() {
+      showToast('Arahkan kamera ke QR / barcode');
+      currentResi = null;
+      document.getElementById('resi-input').value = '';
+      setResiReady(false);
+      startQrLoop();
+    }
+
+    // ============================================================
+    // PROCESS SCAN
+    // ============================================================
     async function processScan() {
-      let resi = document.getElementById('resi-input').value.trim();
-      if (!resi) return;
+      const resi = document.getElementById('resi-input').value.trim();
+      if (!resi) { showToast('Masukkan nomor resi terlebih dahulu'); return; }
+
+      showToast('🔍 Memeriksa resi...');
 
       try {
+        // Cek duplikat
         const dupResult = await gasGet('checkDuplicate', { resi });
-        if (dupResult.success && dupResult.isDuplicate) {
-          document.getElementById('dup-message').textContent = 'Resi ini sudah direkam hari ini oleh ' + dupResult.existingEntry.user + ' di ' + dupResult.existingEntry.station + '. Lanjutkan?';
-          document.getElementById('duplicate-modal').classList.add('active');
+        if (!dupResult.success) { showToast('Error: ' + dupResult.error); return; }
+
+        if (dupResult.isDuplicate) {
+          const e = dupResult.existingEntry;
+          document.getElementById('dup-message').textContent =
+            'Resi ini sudah direkam hari ini oleh ' + e.user + ' di ' + e.station + '. Tetap rekam ulang?';
           currentResi = resi;
+          document.getElementById('duplicate-modal').classList.add('active');
           return;
         }
 
+        // Ambil detail produk
+        await loadProductDetail(resi);
+
+      } catch (err) {
+        showToast('Error koneksi: ' + err.message);
+      }
+    }
+
+    async function loadProductDetail(resi) {
+      try {
         const prodResult = await gasGet('getProductDetail', { resi });
-        if (!prodResult.success) { showToast('Error: ' + prodResult.error); return; }
 
         currentResi = resi;
-        displayProductDetail(prodResult);
-        document.getElementById('btn-start-rec').disabled = false;
-        showToast('✓ Siap rekam');
+        document.getElementById('resi-badge').textContent = resi;
+
+        if (prodResult.success && prodResult.found && prodResult.data) {
+          const items = Array.isArray(prodResult.data) ? prodResult.data : [prodResult.data];
+          let html = '';
+          items.forEach((item, i) => {
+            if (items.length > 1) html += '<p class="font-semibold mb-1">Produk ' + (i+1) + ':</p>';
+            if (item.productName) html += '<p><span class="font-semibold">Nama:</span> ' + item.productName + '</p>';
+            if (item.qty)         html += '<p><span class="font-semibold">Qty:</span> ' + item.qty + '</p>';
+            if (item.variant)     html += '<p><span class="font-semibold">Varian:</span> ' + item.variant + '</p>';
+            if (item.notes)       html += '<p class="text-warning"><span class="font-semibold">Catatan:</span> ' + item.notes + '</p>';
+            if (items.length > 1 && i < items.length - 1) html += '<hr class="my-2">';
+          });
+          document.getElementById('product-detail-content').innerHTML = html;
+        } else {
+          document.getElementById('product-detail-content').innerHTML =
+            '<p class="text-warning">⚠️ Resi tidak ditemukan di catalog. Lanjutkan rekam.</p>';
+        }
+
+        setResiReady(true);
+        showToast('✓ Siap — tekan Mulai rekam');
+
       } catch (err) {
-        showToast('Error: ' + err.message);
+        showToast('Error ambil detail: ' + err.message);
       }
     }
 
-    function displayProductDetail(result) {
-      let html = '';
-      if (result.found && result.data) {
-        let items = Array.isArray(result.data) ? result.data : [result.data];
-        items.forEach(item => {
-          html += '<div class="text-sm"><p class="font-semibold">' + (item.productName || '-') + '</p>';
-          if (item.qty) html += '<p class="text-xs">Qty: ' + item.qty + '</p>';
-          if (item.variant) html += '<p class="text-xs">Varian: ' + item.variant + '</p>';
-          html += '</div>';
-        });
+    function setResiReady(ready) {
+      const btn = document.getElementById('btn-start-rec');
+      if (ready) {
+        btn.disabled = false;
+        btn.classList.remove('opacity-40', 'cursor-not-allowed');
       } else {
-        html = '<p class="text-xs">Resi tidak ditemukan. Lanjutkan rekam.</p>';
+        btn.disabled = true;
+        btn.classList.add('opacity-40', 'cursor-not-allowed');
+        document.getElementById('resi-badge').textContent = 'Belum ada resi';
+        document.getElementById('product-detail-content').textContent = 'Scan resi untuk menampilkan detail produk.';
       }
-      document.getElementById('product-detail-content').innerHTML = html || '<p class="text-xs">-</p>';
     }
 
-    function closeDuplicateModal() { document.getElementById('duplicate-modal').classList.remove('active'); currentResi = null; }
-    function confirmDuplicate() { document.getElementById('duplicate-modal').classList.remove('active'); document.getElementById('btn-start-rec').disabled = false; showToast('✓ Lanjutkan rekam'); }
+    function closeDuplicateModal() {
+      document.getElementById('duplicate-modal').classList.remove('active');
+      currentResi = null;
+      setResiReady(false);
+    }
 
+    function confirmDuplicate() {
+      document.getElementById('duplicate-modal').classList.remove('active');
+      // Lanjutkan ambil detail dan siapkan rekam
+      loadProductDetail(currentResi);
+    }
+
+    // ============================================================
+    // RECORDING
+    // ============================================================
     async function startRecording() {
-      if (!currentResi || isRecording) return;
+      if (!currentResi) { showToast('Scan resi dulu'); return; }
+      if (isRecording) return;
 
       try {
-        recordedChunks = [];
-        isRecording = true;
-        document.getElementById('btn-start-rec').style.display = 'none';
-        document.getElementById('btn-finish-rec').style.display = 'flex';
-
+        // Setup canvas (tempat frame kamera + watermark digabung)
         const canvas = document.getElementById('rec-canvas');
-        canvas.width = 640;
+        canvas.width  = 640;
         canvas.height = 480;
 
-        canvasStream = canvas.captureStream(25);
-        mediaRecorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm' });
-        mediaRecorder.ondataavailable = e => recordedChunks.push(e.data);
-        mediaRecorder.start();
+        // Ambil stream dari canvas
+        canvasStream = canvas.captureStream(25); // 25 fps
 
-        drawToCanvas();
-        showToast('▶ Rekam dimulai...');
+        // Pilih codec — WebM di Android
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+          ? 'video/webm;codecs=vp8'
+          : 'video/webm';
+
+        recordedChunks = [];
+        mediaRecorder  = new MediaRecorder(canvasStream, { mimeType });
+        mediaRecorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.start(1000); // chunk tiap 1 detik
+
+        isRecording    = true;
+        recordingStart = Date.now();
+
+        // Gambar frame kamera + watermark ke canvas terus-menerus
+        drawFrameLoop();
+
+        // Tampilkan UI rekam
+        document.getElementById('btn-start-rec').style.display  = 'none';
+        document.getElementById('btn-finish-rec').style.display = 'flex';
+        document.getElementById('btn-scan-resi').style.display  = 'none';
+        document.getElementById('rec-indicator').classList.remove('hidden');
+
+        // Timer display
+        timerInterval = setInterval(updateRecTimer, 500);
+
+        // Auto-stop setelah MAX_DURATION detik
+        setTimeout(() => {
+          if (isRecording) {
+            showToast('⏱ Batas waktu tercapai, menyimpan...');
+            finishRecording();
+          }
+        }, CONFIG.MAX_DURATION * 1000);
+
+        showToast('▶ Rekam dimulai!');
+
       } catch (err) {
-        showToast('Error rekam: ' + err.message);
+        showToast('Gagal mulai rekam: ' + err.message);
         isRecording = false;
       }
     }
 
-    function drawToCanvas() {
+    function drawFrameLoop() {
       const canvas = document.getElementById('rec-canvas');
-      const ctx = canvas.getContext('2d');
-      const video = document.getElementById('camera-video');
-      const setup = JSON.parse(localStorage.getItem('setupData') || '{}');
+      const ctx    = canvas.getContext('2d');
+      const video  = document.getElementById('camera-video');
+      const setup  = JSON.parse(localStorage.getItem('setupData') || '{}');
 
-      async function draw() {
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
-        ctx.fillRect(0, canvas.height - 60, canvas.width, 60);
+      function draw() {
+        if (!isRecording) return;
+
+        // Gambar frame kamera ke canvas
+        if (video.readyState >= video.HAVE_ENOUGH_DATA) {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        }
+
+        // Watermark bar di bawah
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.fillRect(0, canvas.height - 52, canvas.width, 52);
+
         ctx.fillStyle = 'white';
-        ctx.font = '14px Arial';
+        ctx.font      = 'bold 15px Arial, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('Libby Packing Proof • ' + setup.station + ' • ' + currentResi, 10, canvas.height - 40);
+        ctx.fillText('Libby Packing Proof', 10, canvas.height - 32);
 
-        if (isRecording) requestAnimationFrame(draw);
+        ctx.font      = '13px Arial, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        const elapsed = recordingStart ? Math.floor((Date.now() - recordingStart) / 1000) : 0;
+        ctx.fillText(setup.station + '  |  ' + currentResi + '  |  ' + fmtDur(elapsed), 10, canvas.height - 12);
+
+        requestAnimationFrame(draw);
       }
+
       draw();
+    }
+
+    function updateRecTimer() {
+      if (!recordingStart) return;
+      const elapsed = Math.floor((Date.now() - recordingStart) / 1000);
+      document.getElementById('rec-timer').textContent = fmtDur(elapsed);
+    }
+
+    function fmtDur(secs) {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return m + ':' + String(s).padStart(2, '0');
     }
 
     async function finishRecording() {
       if (!isRecording) return;
 
       isRecording = false;
-      mediaRecorder.stop();
+      clearInterval(timerInterval);
+
+      const durasi = recordingStart ? Math.round((Date.now() - recordingStart) / 1000) : 0;
+
+      // Reset UI
       document.getElementById('btn-finish-rec').style.display = 'none';
-      document.getElementById('btn-start-rec').style.display = 'flex';
+      document.getElementById('btn-start-rec').style.display  = 'flex';
+      document.getElementById('btn-scan-resi').style.display  = 'flex';
+      document.getElementById('rec-indicator').classList.add('hidden');
 
-      await new Promise(r => setTimeout(() => { mediaRecorder.onstop = r; }, 100));
+      // Set onstop SEBELUM memanggil stop() — ini yang penting
+      const blobReady = new Promise(resolve => {
+        mediaRecorder.onstop = function () {
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          resolve(blob);
+        };
+      });
 
-      const durasi = Math.floor(recordedChunks.length / 25);
-      const blob = new Blob(recordedChunks, { type: 'video/webm' });
-      const reader = new FileReader();
-      reader.onload = async function() {
-        let base64 = reader.result.split(',')[1];
-        await uploadVideo(base64, durasi);
-      };
-      reader.readAsDataURL(blob);
+      mediaRecorder.stop();
+
+      showToast('⏳ Memproses video...');
+      const blob = await blobReady;
+
+      // Konversi ke base64
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload  = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+
+      // Upload ke GAS
+      await uploadVideo(base64, durasi);
     }
 
     async function uploadVideo(base64, durasi) {
-      let setup = JSON.parse(localStorage.getItem('setupData') || '{}');
+      const setup = JSON.parse(localStorage.getItem('setupData') || '{}');
+
       document.getElementById('saving-modal').classList.add('active');
 
       try {
         const result = await gasPost('uploadVideo', {
-          resi: currentResi, station: setup.station, user: setup.name, videoBase64: base64, mimeType: 'video/webm', durasi: durasi
+          resi        : currentResi,
+          station     : setup.station,
+          user        : setup.name,
+          videoBase64 : base64,
+          mimeType    : 'video/webm',
+          durasi      : durasi
         });
 
         if (result.success) {
-          showToast('✓ Video tersimpan!');
+          showToast('✅ Video tersimpan! ' + fmtDur(durasi));
+          // Reset state
           currentResi = null;
+          setResiReady(false);
           document.getElementById('resi-input').value = '';
-          document.getElementById('product-detail-content').innerHTML = '<p class="text-xs">-</p>';
           loadScanLog();
         } else {
-          showToast('✗ Gagal upload: ' + result.error);
+          showToast('❌ Gagal upload: ' + result.error);
         }
+
       } catch (err) {
-        showToast('✗ ' + err.message);
+        showToast('❌ Error upload: ' + err.message);
       } finally {
         document.getElementById('saving-modal').classList.remove('active');
       }
     }
 
+    // ============================================================
+    // RIWAYAT
+    // ============================================================
     async function loadScanLog() {
       try {
-        let result = await gasGet('getScanLog', { limit: 20 });
-        if (result.success) {
-          let html = result.data.map(r => `<div class="bg-white p-3 rounded-lg border"><p class="font-semibold text-sm">${r.resi}</p><p class="text-xs">${r.timestamp} • ${r.station}</p>${r.linkVideo ? '<a href="' + r.linkVideo + '" target="_blank" class="text-xs text-light-primary">🔗 Video</a>' : ''}</div>`).join('');
-          document.getElementById('log-list').innerHTML = html;
+        const result = await gasGet('getScanLog', { limit: 30 });
+        if (!result.success) return;
+
+        if (result.data.length === 0) {
+          document.getElementById('log-list').innerHTML =
+            '<p class="text-sm text-center text-light-on-surface-variant py-10">Belum ada riwayat</p>';
+          return;
         }
-      } catch (err) { }
+
+        const html = result.data.map(r => `
+          <div class="bg-white border border-light-outline-variant rounded-xl p-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-sm font-semibold text-light-on-surface">${r.resi || '-'}</p>
+                <p class="text-xs text-light-on-surface-variant">${r.timestamp} &bull; ${r.station} &bull; ${r.user}</p>
+                ${r.durasi ? '<p class="text-xs text-light-on-surface-variant">Durasi: ' + fmtDur(Number(r.durasi)) + '</p>' : ''}
+              </div>
+              ${r.linkVideo
+                ? '<a href="' + r.linkVideo + '" target="_blank" class="text-xs text-light-primary font-semibold whitespace-nowrap">🎥 Video</a>'
+                : '<span class="text-xs text-light-outline">Pending</span>'}
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('log-list').innerHTML = html;
+
+      } catch (err) {
+        console.error('loadScanLog error:', err);
+      }
     }
 
     function switchTab(tab) {
       ['rekam', 'riwayat'].forEach(t => {
-        document.getElementById('tab-' + t + '-content').style.display = t === tab ? '' : 'none';
-        document.getElementById('tab-' + t).classList.toggle('border-light-primary', t === tab);
+        const content = document.getElementById('tab-' + t + '-content');
+        const btn     = document.getElementById('tab-' + t);
+        if (t === tab) {
+          content.style.display = '';
+          btn.classList.add('border-light-primary', 'text-light-primary');
+          btn.classList.remove('border-transparent', 'text-light-on-surface-variant');
+        } else {
+          content.style.display = 'none';
+          btn.classList.remove('border-light-primary', 'text-light-primary');
+          btn.classList.add('border-transparent', 'text-light-on-surface-variant');
+        }
       });
       if (tab === 'riwayat') loadScanLog();
     }
 
+    // ============================================================
+    // API HELPERS
+    // ============================================================
     async function gasGet(action, params = {}) {
-      let url = CONFIG.GAS_URL + '?action=' + action + '&token=' + CONFIG.API_TOKEN;
-      Object.keys(params).forEach(k => { url += '&' + k + '=' + encodeURIComponent(params[k]); });
-      let res = await fetch(url);
+      let url = CONFIG.GAS_URL + '?action=' + encodeURIComponent(action) + '&token=' + encodeURIComponent(CONFIG.API_TOKEN);
+      Object.keys(params).forEach(k => {
+        url += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+      });
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     }
 
     async function gasPost(action, body) {
-      let res = await fetch(CONFIG.GAS_URL, {
+      // Kirim TANPA header Content-Type supaya tidak trigger CORS preflight
+      const res = await fetch(CONFIG.GAS_URL, {
         method: 'POST',
         body: JSON.stringify({ action, token: CONFIG.API_TOKEN, ...body })
       });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     }
 
+    // ============================================================
+    // TOAST
+    // ============================================================
     function showToast(msg) {
-      let toast = document.createElement('div');
-      toast.className = 'toast';
+      // Hapus toast lama kalau ada
+      document.querySelectorAll('.toast').forEach(t => t.remove());
+      const toast = document.createElement('div');
+      toast.className   = 'toast';
       toast.textContent = msg;
       document.body.appendChild(toast);
       setTimeout(() => toast.remove(), 3000);
