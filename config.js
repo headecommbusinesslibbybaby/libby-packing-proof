@@ -10,7 +10,7 @@ const CONFIG = {
 
   // Token yang dihasilkan fungsi generateAndSaveToken() di GAS
   // Jalankan fungsi itu di Apps Script Editor, lalu salin hasilnya ke sini
-  API_TOKEN: '725921715a594a6590e3dfa72a223d974a8a8ac260c04121898e86c757aae02c',
+  API_TOKEN: 'aa0a24a79d0349249cde6f219e17d6c0e5647aaa16814f0ba781cc8f595baf44',
 
   // Daftar station (sesuaikan jumlahnya)
   STATIONS: [
