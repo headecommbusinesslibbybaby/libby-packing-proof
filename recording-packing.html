@@ -158,8 +158,8 @@
           </div>
         </div>
 
-        <!-- Tombol aksi -->
-        <div class="flex gap-2">
+        <!-- Tombol aksi — kondisi IDLE (belum rekam) -->
+        <div id="btn-idle-group" class="flex gap-2">
           <button onclick="triggerQrScan()" id="btn-scan-resi"
             class="flex-1 py-3 border border-light-outline rounded-xl text-sm font-semibold text-light-on-surface flex items-center justify-center gap-2">
             <span class="material-symbols-outlined text-base">qr_code_scanner</span> Scan resi
@@ -170,11 +170,18 @@
             <span class="material-symbols-outlined text-base">fiber_manual_record</span> Mulai rekam
           </button>
         </div>
-        <button onclick="finishRecording()" id="btn-finish-rec"
-          class="w-full py-3 bg-light-primary text-light-on-primary rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
-          style="display:none;">
-          <span class="material-symbols-outlined text-base">stop_circle</span> Selesai &amp; simpan
-        </button>
+
+        <!-- Tombol aksi — kondisi SEDANG REKAM -->
+        <div id="btn-recording-group" class="flex gap-2" style="display:none;">
+          <button onclick="cancelRecording()" id="btn-cancel-rec"
+            class="flex-1 py-3 border-2 border-light-error text-light-error rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-base">stop</span> Batalkan
+          </button>
+          <button onclick="finishRecording()" id="btn-finish-rec"
+            class="flex-1 py-3 bg-light-primary text-light-on-primary rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-base">stop_circle</span> Selesai &amp; simpan
+          </button>
+        </div>
 
       </div>
 
@@ -500,10 +507,9 @@
         // Gambar frame kamera + watermark ke canvas terus-menerus
         drawFrameLoop();
 
-        // Tampilkan UI rekam
-        document.getElementById('btn-start-rec').style.display  = 'none';
-        document.getElementById('btn-finish-rec').style.display = 'flex';
-        document.getElementById('btn-scan-resi').style.display  = 'none';
+        // Tampilkan UI rekam: sembunyikan idle, tampilkan recording group
+        document.getElementById('btn-idle-group').style.display      = 'none';
+        document.getElementById('btn-recording-group').style.display = 'flex';
         document.getElementById('rec-indicator').classList.remove('hidden');
 
         // Timer display
@@ -571,6 +577,34 @@
       return m + ':' + String(s).padStart(2, '0');
     }
 
+    // ---- Reset UI ke kondisi idle ----
+    function _resetToIdle() {
+      document.getElementById('btn-recording-group').style.display = 'none';
+      document.getElementById('btn-idle-group').style.display      = 'flex';
+      document.getElementById('rec-indicator').classList.add('hidden');
+    }
+
+    // ---- Batalkan rekam (buang video, tidak upload) ----
+    function cancelRecording() {
+      if (!isRecording) return;
+
+      if (!confirm('Batalkan rekaman? Video tidak akan disimpan.')) return;
+
+      isRecording = false;
+      clearInterval(timerInterval);
+      recordingStart = null;
+
+      // Hentikan recorder tanpa simpan
+      mediaRecorder.onstop = function () {
+        recordedChunks = [];
+      };
+      mediaRecorder.stop();
+
+      _resetToIdle();
+      showToast('Rekaman dibatalkan');
+    }
+
+    // ---- Selesai & simpan (upload video) ----
     async function finishRecording() {
       if (!isRecording) return;
 
@@ -578,12 +612,9 @@
       clearInterval(timerInterval);
 
       const durasi = recordingStart ? Math.round((Date.now() - recordingStart) / 1000) : 0;
+      recordingStart = null;
 
-      // Reset UI
-      document.getElementById('btn-finish-rec').style.display = 'none';
-      document.getElementById('btn-start-rec').style.display  = 'flex';
-      document.getElementById('btn-scan-resi').style.display  = 'flex';
-      document.getElementById('rec-indicator').classList.add('hidden');
+      _resetToIdle();
 
       // Set onstop SEBELUM memanggil stop() — ini yang penting
       const blobReady = new Promise(resolve => {
