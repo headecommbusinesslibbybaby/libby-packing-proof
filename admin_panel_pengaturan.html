@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#604D41">
+<title>Admin · Libby Packing Proof</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      'light-primary':'#604D41','primary-container':'#EADDD3','on-primary-container':'#2A1E16',
+      surface:'#F7FAF4','surface-container':'#EEF1EB','surface-container-high':'#E8EBE5',
+      'on-surface':'#191C1A','on-surface-variant':'#4F4540',
+      outline:'#81756E','outline-variant':'#D2C4BC',
+      'light-success':'#1E6B47','success-container':'#D8F3E5',
+      'light-warning':'#9A5B00','warning-container':'#FFECDC',
+      'light-error':'#BA1A1A','error-container':'#FFDAD6','on-error-container':'#410002',
+      'inverse-surface':'#2D312E','inverse-on-surface':'#EFF1EC'
+    },
+    spacing: {'gutter-xs':'4px','gutter-sm':'8px','gutter-md':'12px','gutter-lg':'16px','gutter-xl':'24px','page-margin':'16px'},
+    fontFamily: { headline:['Alata','sans-serif'], body:['"Instrument Sans"','sans-serif'], mono:['"Source Code Pro"','monospace'] },
+    fontSize: {
+      'headline-lg':['28px',{lineHeight:'36px'}], 'hmd':['22px',{lineHeight:'28px'}],
+      'tlg':['18px',{lineHeight:'24px',fontWeight:'600'}], 'tmd':['15px',{lineHeight:'22px',fontWeight:'600'}],
+      'body-lg':['16px',{lineHeight:'24px'}], 'body-md':['14px',{lineHeight:'20px'}], 'body-sm':['12px',{lineHeight:'16px'}],
+      'llg':['14px',{lineHeight:'20px',fontWeight:'600'}], 'lmd':['12px',{lineHeight:'16px',fontWeight:'600'}], 'lsm':['11px',{lineHeight:'16px',fontWeight:'600'}],
+      'mono-md':['14px',{lineHeight:'20px'}], 'mono-sm':['12px',{lineHeight:'16px'}]
+    }
+  } }
+};
+</script>
+<style>
+  body{font-family:'Instrument Sans',sans-serif;-webkit-tap-highlight-color:transparent}
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;line-height:1}
+  .fill-1{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+  .sw{position:relative;width:48px;height:28px;flex-shrink:0}
+  .sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+  .sw .track{position:absolute;inset:0;border-radius:999px;background:#D2C4BC;transition:background .2s}
+  .sw .knob{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+  .sw input:checked ~ .track{background:#604D41}
+  .sw input:checked ~ .knob{transform:translateX(20px)}
+  .sw input:focus-visible ~ .track{outline:2px solid #604D41;outline-offset:2px}
+</style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen">
+
+<!-- ===== HEADER + NAV ===== -->
+<header class="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-outline-variant">
+  <div class="max-w-md mx-auto px-page-margin pt-gutter-md pb-gutter-sm">
+    <div class="flex items-center gap-gutter-md">
+      <div class="w-10 h-10 rounded-xl bg-light-primary text-white flex items-center justify-center shrink-0"><span class="material-symbols-outlined">inventory_2</span></div>
+      <div class="flex-1 min-w-0">
+        <h1 class="font-headline text-hmd text-on-surface leading-tight">Libby Packing Proof</h1>
+        <p class="text-body-sm text-on-surface-variant truncate">Admin Panel · SPV &amp; Admin</p>
+      </div>
+      <button id="btnLock" class="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center" aria-label="Kunci panel" title="Keluar dari Admin">
+        <span class="material-symbols-outlined">lock</span>
+      </button>
+    </div>
+    <nav class="mt-gutter-md grid grid-cols-3 gap-gutter-xs bg-surface-container rounded-full p-gutter-xs">
+      <a href="recording-packing.html" class="flex items-center justify-center gap-1 py-2 rounded-full text-on-surface-variant text-llg"><span class="material-symbols-outlined text-[18px]">videocam</span>Rekam</a>
+      <a href="riwayat_log_video.html" class="flex items-center justify-center gap-1 py-2 rounded-full text-on-surface-variant text-llg"><span class="material-symbols-outlined text-[18px]">history</span>Riwayat</a>
+      <a href="admin_panel_pengaturan.html" class="flex items-center justify-center gap-1 py-2 rounded-full bg-light-primary text-white text-llg"><span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>Admin</a>
+    </nav>
+  </div>
+</header>
+
+<main id="panel" class="hidden max-w-md mx-auto px-page-margin pt-gutter-lg pb-36 space-y-gutter-lg">
+
+  <div id="pinWarn" class="hidden flex items-start gap-gutter-sm rounded-xl px-gutter-md py-gutter-sm bg-warning-container text-light-warning text-body-md">
+    <span class="material-symbols-outlined text-[20px]">warning</span>
+    <span>Halaman ini belum dilindungi PIN. Tambahkan <span class="font-mono">ADMIN_PIN</span> di config.js agar hanya SPV &amp; Admin yang bisa membuka.</span>
+  </div>
+
+  <!-- Status koneksi -->
+  <section class="bg-white rounded-xl border border-outline-variant p-gutter-lg">
+    <div class="flex items-start justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <div id="connIconBox" class="w-11 h-11 rounded-xl bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0"><span id="connIcon" class="material-symbols-outlined">cloud_sync</span></div>
+        <div class="min-w-0">
+          <p class="text-tmd">Koneksi Google Apps Script</p>
+          <p id="connText" class="text-body-sm text-on-surface-variant">Belum dicek</p>
+        </div>
+      </div>
+      <span id="connBadge" class="shrink-0 px-2.5 py-1 rounded-full text-lmd bg-surface-container text-on-surface-variant">—</span>
+    </div>
+    <dl class="mt-gutter-md grid grid-cols-2 gap-gutter-sm">
+      <div class="rounded-lg bg-surface-container px-gutter-md py-gutter-sm">
+        <dt class="text-lsm text-on-surface-variant uppercase">Mode Aplikasi</dt>
+        <dd id="connMode" class="font-mono text-mono-md">—</dd>
+      </div>
+      <div class="rounded-lg bg-surface-container px-gutter-md py-gutter-sm">
+        <dt class="text-lsm text-on-surface-variant uppercase">Latensi</dt>
+        <dd id="connLatency" class="font-mono text-mono-md">—</dd>
+      </div>
+    </dl>
+    <div class="mt-gutter-md grid grid-cols-2 gap-gutter-sm">
+      <button id="btnTest" class="h-11 rounded-xl border border-outline-variant text-llg flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[20px]">network_check</span>Test Koneksi</button>
+      <button id="btnExport" class="h-11 rounded-xl bg-primary-container text-on-primary-container text-llg flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[20px]">download</span>Ekspor Log</button>
+    </div>
+    <label class="mt-gutter-sm flex items-center gap-gutter-sm text-body-sm text-on-surface-variant">
+      <span>Tanggal ekspor</span>
+      <input id="exportDate" type="date" class="flex-1 h-9 rounded-lg border-outline-variant text-body-sm focus:border-light-primary focus:ring-light-primary">
+    </label>
+  </section>
+
+  <!-- Pengaturan server -->
+  <section class="bg-white rounded-xl border border-outline-variant p-gutter-lg">
+    <div class="flex items-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-light-primary">tune</span>
+      <h2 class="text-tlg">Pengaturan Server</h2>
+    </div>
+    <p class="mt-1 text-body-sm text-on-surface-variant">Disimpan ke sheet Settings. Berlaku untuk semua station.</p>
+
+    <label class="block mt-gutter-lg text-lmd text-on-surface-variant">Teks Watermark Video</label>
+    <input id="sWatermark" maxlength="40" class="mt-1 w-full h-12 rounded-xl border-outline-variant font-mono text-mono-md focus:border-light-primary focus:ring-light-primary" placeholder="LIBBY PACKING PROOF">
+
+    <label class="block mt-gutter-md text-lmd text-on-surface-variant">Email Notifikasi</label>
+    <input id="sEmail" type="email" class="mt-1 w-full h-12 rounded-xl border-outline-variant text-body-md focus:border-light-primary focus:ring-light-primary" placeholder="spv@contoh.com">
+
+    <label class="block mt-gutter-md text-lmd text-on-surface-variant">Nomor WhatsApp Notifikasi</label>
+    <input id="sWa" type="tel" inputmode="tel" class="mt-1 w-full h-12 rounded-xl border-outline-variant font-mono text-mono-md focus:border-light-primary focus:ring-light-primary" placeholder="628xxxxxxxxxx">
+    <p class="mt-1 text-body-sm text-on-surface-variant">Format internasional tanpa tanda +, contoh 6281234567890.</p>
+  </section>
+
+  <!-- Aturan packing -->
+  <section class="bg-white rounded-xl border border-outline-variant p-gutter-lg">
+    <div class="flex items-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-light-primary">rule</span>
+      <h2 class="text-tlg">Aturan Packing</h2>
+    </div>
+    <p class="mt-1 text-body-sm text-on-surface-variant">Disimpan di perangkat ini. Atur di setiap HP station.</p>
+
+    <div class="mt-gutter-md divide-y divide-outline-variant">
+      <div class="py-gutter-md flex items-center gap-gutter-md">
+        <div class="flex-1 min-w-0">
+          <p class="text-tmd">Cek resi duplikat</p>
+          <p class="text-body-sm text-on-surface-variant">Peringatkan jika resi sudah pernah direkam.</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="rDup"><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="py-gutter-md flex items-center gap-gutter-md">
+        <div class="flex-1 min-w-0">
+          <p class="text-tmd">Wajib scan resi</p>
+          <p class="text-body-sm text-on-surface-variant">Rekaman hanya bisa dimulai setelah resi di-scan.</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="rScan"><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="py-gutter-md flex items-center gap-gutter-md">
+        <div class="flex-1 min-w-0">
+          <p class="text-tmd">Watermark di video</p>
+          <p class="text-body-sm text-on-surface-variant">Tampilkan teks, station, resi, waktu &amp; durasi di video.</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="rWm"><span class="track"></span><span class="knob"></span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tim packer -->
+  <section class="bg-white rounded-xl border border-outline-variant p-gutter-lg">
+    <div class="flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-light-primary">groups</span>
+        <h2 class="text-tlg">Tim Packer Hari Ini</h2>
+      </div>
+      <button id="btnTeam" class="w-9 h-9 rounded-full hover:bg-surface-container flex items-center justify-center" aria-label="Muat ulang tim"><span id="teamIcon" class="material-symbols-outlined text-[20px]">refresh</span></button>
+    </div>
+    <p class="mt-1 text-body-sm text-on-surface-variant">Dihitung dari log video hari ini. Aktif = merekam dalam 30 menit terakhir.</p>
+    <ul id="teamList" class="mt-gutter-sm divide-y divide-outline-variant"></ul>
+  </section>
+</main>
+
+<!-- Dock simpan -->
+<div id="dock" class="hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur border-t border-outline-variant" style="padding-bottom:env(safe-area-inset-bottom)">
+  <div class="max-w-md mx-auto px-page-margin py-gutter-md">
+    <button id="btnSave" class="w-full h-14 rounded-xl bg-light-primary text-white text-llg flex items-center justify-center gap-gutter-sm disabled:opacity-60">
+      <span id="saveIcon" class="material-symbols-outlined">save</span><span id="saveText">Simpan Pengaturan</span>
+    </button>
+  </div>
+</div>
+
+<!-- Gate PIN -->
+<div id="pinModal" class="hidden fixed inset-0 z-50 bg-surface flex items-center justify-center p-page-margin">
+  <div class="w-full max-w-sm text-center">
+    <div class="mx-auto w-14 h-14 rounded-2xl bg-light-primary text-white flex items-center justify-center"><span class="material-symbols-outlined text-[28px]">admin_panel_settings</span></div>
+    <h2 class="mt-gutter-lg font-headline text-hmd">Masuk Admin Panel</h2>
+    <p class="mt-1 text-body-md text-on-surface-variant">Khusus SPV &amp; Admin. Masukkan PIN Admin.</p>
+    <form id="pinForm" class="mt-gutter-xl">
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" class="w-full h-14 rounded-xl border-outline-variant text-center font-mono text-tlg tracking-[0.4em] focus:border-light-primary focus:ring-light-primary" placeholder="••••••">
+      <p id="pinErr" class="hidden mt-gutter-sm text-body-sm text-light-error"></p>
+      <button type="submit" class="mt-gutter-lg w-full h-12 rounded-xl bg-light-primary text-white text-llg">Masuk</button>
+    </form>
+    <a href="recording-packing.html" class="mt-gutter-md inline-flex items-center gap-1 text-llg text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">arrow_back</span>Kembali ke Rekam</a>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script src="config.js"></script>
+<script>
+/* ================= HELPER ================= */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function readJSON(key, def){ try{ return JSON.parse(localStorage.getItem(key)) ?? def; }catch(e){ return def; } }
+function todayStr(){ const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+
+let toastT;
+function toast(msg, type='info'){
+  const cls = {info:'bg-inverse-surface text-inverse-on-surface', success:'bg-light-success text-white', warn:'bg-light-warning text-white', error:'bg-light-error text-white'}[type] || '';
+  const t = $('toast');
+  t.className = `fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-32px)] max-w-md px-gutter-lg py-gutter-md rounded-xl shadow-lg text-body-md ${cls}`;
+  t.textContent = msg;
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 3500);
+}
+
+async function gasGet(action, params={}){
+  const u = new URL(CONFIG.GAS_URL);
+  u.searchParams.set('action', action);
+  u.searchParams.set('token', CONFIG.API_TOKEN);
+  Object.entries(params).forEach(([k,v]) => { if(v !== undefined && v !== null && v !== '') u.searchParams.set(k, v); });
+  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 25000);
+  try{
+    const r = await fetch(u.toString(), {redirect:'follow', signal: ctrl.signal});
+    const j = await r.json();
+    if(!j.success) throw new Error(j.error || j.message || 'Permintaan gagal');
+    return j;
+  }catch(e){
+    if(e.name === 'AbortError') throw new Error('Server tidak merespons (timeout)');
+    throw e;
+  }finally{ clearTimeout(to); }
+}
+async function gasPost(body){
+  const r = await fetch(CONFIG.GAS_URL, {method:'POST', redirect:'follow', body: JSON.stringify({...body, token: CONFIG.API_TOKEN})});
+  const j = await r.json();
+  if(!j.success) throw new Error(j.error || j.message || 'Permintaan gagal');
+  return j;
+}
+
+/* ================= GATE PIN ================= */
+const SS_ADMIN = 'libbyAdminOK';
+const PIN = (window.CONFIG && CONFIG.ADMIN_PIN) ? String(CONFIG.ADMIN_PIN) : '';
+let pinFails = 0, pinLockUntil = 0;
+
+function unlock(){
+  $('pinModal').classList.add('hidden');
+  $('panel').classList.remove('hidden');
+  $('dock').classList.remove('hidden');
+  $('pinWarn').classList.toggle('hidden', !!PIN);
+  startPanel();
+}
+function showGate(){
+  $('panel').classList.add('hidden');
+  $('dock').classList.add('hidden');
+  $('pinModal').classList.remove('hidden');
+  $('pinInput').value = '';
+  setTimeout(() => $('pinInput').focus(), 100);
+}
+$('pinForm').onsubmit = e => {
+  e.preventDefault();
+  const err = $('pinErr');
+  if(Date.now() < pinLockUntil){
+    err.textContent = `Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil((pinLockUntil - Date.now())/60000)} menit.`;
+    err.classList.remove('hidden'); return;
+  }
+  if($('pinInput').value === PIN){
+    sessionStorage.setItem(SS_ADMIN, '1');
+    pinFails = 0; err.classList.add('hidden');
+    unlock();
+  }else{
+    pinFails++;
+    if(pinFails >= 5){ pinLockUntil = Date.now() + 10*60000; pinFails = 0; err.textContent = 'PIN salah 5 kali. Dikunci 10 menit.'; }
+    else err.textContent = `PIN salah (${pinFails}/5).`;
+    err.classList.remove('hidden');
+    $('pinInput').value = '';
+  }
+};
+$('btnLock').onclick = () => {
+  sessionStorage.removeItem(SS_ADMIN);
+  if(PIN) showGate(); else toast('PIN belum diatur, panel tidak bisa dikunci', 'warn');
+};
+
+/* ================= STATUS KONEKSI ================= */
+function setConn(status, text){
+  const map = {
+    ok:   ['Terhubung','bg-success-container text-light-success','cloud_done','bg-success-container text-light-success'],
+    err:  ['Gagal','bg-error-container text-light-error','cloud_off','bg-error-container text-light-error'],
+    wait: ['Mengecek…','bg-surface-container text-on-surface-variant','cloud_sync','bg-surface-container text-on-surface-variant']
+  };
+  const [b, bc, ic, boxc] = map[status];
+  $('connBadge').textContent = b;
+  $('connBadge').className = 'shrink-0 px-2.5 py-1 rounded-full text-lmd ' + bc;
+  $('connIcon').textContent = ic;
+  $('connIconBox').className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ' + boxc;
+  $('connText').textContent = text;
+}
+
+async function loadSettings(silent=false){
+  if(!window.CONFIG || !CONFIG.GAS_URL){ setConn('err', 'config.js tidak ditemukan atau GAS_URL kosong'); return; }
+  setConn('wait', 'Menghubungi server…');
+  const t0 = performance.now();
+  try{
+    const res = await gasGet('getSettings');
+    const ms = Math.round(performance.now() - t0);
+    const d = res.data || {};
+    $('connLatency').textContent = ms + ' ms';
+    $('connMode').textContent = d.appMode || '—';
+    const now = new Date();
+    setConn('ok', `Dicek ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`);
+    $('sWatermark').value = d.watermarkText || '';
+    $('sEmail').value = d.emailNotif || '';
+    $('sWa').value = d.whatsappNotif || '';
+    if(!silent) toast(`Koneksi OK (${ms} ms)`, 'success');
+  }catch(e){
+    $('connLatency').textContent = '—';
+    setConn('err', e.message);
+    if(!silent) toast('Koneksi gagal: ' + e.message, 'error');
+  }
+}
+$('btnTest').onclick = () => loadSettings(false);
+
+/* ================= EKSPOR LOG (CSV) ================= */
+$('btnExport').onclick = async () => {
+  const btn = $('btnExport');
+  btn.disabled = true;
+  const date = $('exportDate').value;
+  try{
+    const res = await gasGet('getScanLog', {limit: 1000, date});
+    const rows = Array.isArray(res.data) ? res.data : [];
+    if(!rows.length){ toast('Tidak ada log untuk tanggal ini', 'warn'); return; }
+    const cols = ['recordId','timestamp','resi','station','user','produk','durasi','uploadStatus','linkVideo','statusLink','catatan','error'];
+    const head = ['Record ID','Waktu','Resi','Station','Packer','Produk','Durasi','Status Upload','Link Video','Status Link','Catatan','Error'];
+    const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
+    const csv = '\uFEFF' + [head.map(q).join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\r\n');
+    const blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `libby-scan-log-${date || 'semua'}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast(`${rows.length} baris log diekspor`, 'success');
+  }catch(e){
+    toast('Ekspor gagal: ' + e.message, 'error');
+  }finally{ btn.disabled = false; }
+};
+
+/* ================= ATURAN PACKING (localStorage) ================= */
+const LS_RULES = 'libbyRules';
+function loadRules(){
+  const r = Object.assign({checkDuplicate:true, requireScan:true, watermark:true}, readJSON(LS_RULES, {}));
+  $('rDup').checked = !!r.checkDuplicate;
+  $('rScan').checked = !!r.requireScan;
+  $('rWm').checked = !!r.watermark;
+}
+function saveRules(){
+  localStorage.setItem(LS_RULES, JSON.stringify({
+    checkDuplicate: $('rDup').checked, requireScan: $('rScan').checked, watermark: $('rWm').checked
+  }));
+}
+
+/* ================= TIM PACKER ================= */
+function parseTs(ts){
+  const m = String(ts || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):?(\d{2})?/);
+  return m ? new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5], +(m[6] || 0)) : null;
+}
+async function loadTeam(){
+  const ul = $('teamList');
+  $('teamIcon').classList.add('animate-spin');
+  ul.innerHTML = '<li class="py-gutter-md text-body-md text-on-surface-variant">Memuat…</li>';
+  try{
+    const res = await gasGet('getScanLog', {limit: 500, date: todayStr()});
+    const rows = Array.isArray(res.data) ? res.data : [];
+    const g = {};
+    rows.forEach(r => {
+      const key = (r.user || '-') + '|' + (r.station || '-');
+      const t = parseTs(r.timestamp);
+      if(!g[key]) g[key] = {user: r.user || '-', station: r.station || '-', count: 0, last: null};
+      g[key].count++;
+      if(t && (!g[key].last || t > g[key].last)) g[key].last = t;
+    });
+    const list = Object.values(g).sort((a,b) => (b.last || 0) - (a.last || 0));
+    if(!list.length){ ul.innerHTML = '<li class="py-gutter-md text-body-md text-on-surface-variant">Belum ada packer yang merekam hari ini.</li>'; return; }
+    const now = Date.now();
+    ul.innerHTML = list.map(p => {
+      const active = p.last && (now - p.last.getTime()) < 30*60000;
+      const lastTxt = p.last ? `${pad(p.last.getHours())}:${pad(p.last.getMinutes())}` : '-';
+      const initial = esc(String(p.user).trim().charAt(0).toUpperCase() || '?');
+      return `<li class="py-gutter-md flex items-center gap-gutter-md">
+        <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-headline">${initial}</div>
+        <div class="flex-1 min-w-0">
+          <p class="text-tmd truncate">${esc(p.user)}</p>
+          <p class="text-body-sm text-on-surface-variant">${esc(p.station)} · ${p.count} video · terakhir ${lastTxt}</p>
+        </div>
+        <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-lmd ${active ? 'bg-success-container text-light-success' : 'bg-surface-container text-on-surface-variant'}">
+          <span class="w-2 h-2 rounded-full ${active ? 'bg-light-success' : 'bg-outline'}"></span>${active ? 'Aktif' : 'Idle'}
+        </span></li>`;
+    }).join('');
+  }catch(e){
+    ul.innerHTML = `<li class="py-gutter-md text-body-md text-light-error">Gagal memuat tim: ${esc(e.message)}</li>`;
+  }finally{ $('teamIcon').classList.remove('animate-spin'); }
+}
+$('btnTeam').onclick = loadTeam;
+
+/* ================= SIMPAN ================= */
+$('btnSave').onclick = async () => {
+  const email = $('sEmail').value.trim();
+  const wa = $('sWa').value.trim().replace(/[\s\-+]/g, '');
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('Format email tidak valid', 'warn'); return; }
+  if(wa && !/^\d{9,15}$/.test(wa)){ toast('Nomor WhatsApp harus 9–15 digit angka', 'warn'); return; }
+  saveRules();
+  const btn = $('btnSave');
+  btn.disabled = true; $('saveIcon').textContent = 'hourglass_top'; $('saveText').textContent = 'Menyimpan…';
+  try{
+    await gasPost({
+      action: 'updateSettings',
+      watermarkText: $('sWatermark').value.trim(),
+      emailNotif: email,
+      whatsappNotif: wa
+    });
+    $('sWa').value = wa;
+    toast('Pengaturan tersimpan', 'success');
+  }catch(e){
+    toast('Aturan packing tersimpan di HP ini, tapi pengaturan server gagal: ' + e.message, 'error');
+  }finally{
+    btn.disabled = false; $('saveIcon').textContent = 'save'; $('saveText').textContent = 'Simpan Pengaturan';
+  }
+};
+
+/* ================= INIT ================= */
+let started = false;
+function startPanel(){
+  if(started) return; started = true;
+  $('exportDate').value = todayStr();
+  loadRules();
+  loadSettings(true);
+  loadTeam();
+}
+(function init(){
+  if(!PIN || sessionStorage.getItem(SS_ADMIN) === '1') unlock();
+  else showGate();
+})();
+</script>
+</body>
+</html>
