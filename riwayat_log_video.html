@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#604D41">
+<title>Riwayat Video · Libby Packing Proof</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      'light-primary':'#604D41','primary-container':'#EADDD3','on-primary-container':'#2A1E16',
+      surface:'#F7FAF4','surface-container':'#EEF1EB','surface-container-high':'#E8EBE5',
+      'on-surface':'#191C1A','on-surface-variant':'#4F4540',
+      outline:'#81756E','outline-variant':'#D2C4BC',
+      'light-success':'#1E6B47','success-container':'#D8F3E5',
+      'light-warning':'#9A5B00','warning-container':'#FFECDC',
+      'light-error':'#BA1A1A','error-container':'#FFDAD6','on-error-container':'#410002',
+      'inverse-surface':'#2D312E','inverse-on-surface':'#EFF1EC'
+    },
+    spacing: {'gutter-xs':'4px','gutter-sm':'8px','gutter-md':'12px','gutter-lg':'16px','gutter-xl':'24px','page-margin':'16px'},
+    fontFamily: { headline:['Alata','sans-serif'], body:['"Instrument Sans"','sans-serif'], mono:['"Source Code Pro"','monospace'] },
+    fontSize: {
+      'headline-lg':['28px',{lineHeight:'36px'}], 'hmd':['22px',{lineHeight:'28px'}],
+      'tlg':['18px',{lineHeight:'24px',fontWeight:'600'}], 'tmd':['15px',{lineHeight:'22px',fontWeight:'600'}],
+      'body-lg':['16px',{lineHeight:'24px'}], 'body-md':['14px',{lineHeight:'20px'}], 'body-sm':['12px',{lineHeight:'16px'}],
+      'llg':['14px',{lineHeight:'20px',fontWeight:'600'}], 'lmd':['12px',{lineHeight:'16px',fontWeight:'600'}], 'lsm':['11px',{lineHeight:'16px',fontWeight:'600'}],
+      'mono-md':['14px',{lineHeight:'20px'}], 'mono-sm':['12px',{lineHeight:'16px'}]
+    }
+  } }
+};
+</script>
+<style>
+  body{font-family:'Instrument Sans',sans-serif;-webkit-tap-highlight-color:transparent}
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;line-height:1}
+  .fill-1{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+  .no-scrollbar::-webkit-scrollbar{display:none} .no-scrollbar{scrollbar-width:none}
+</style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen">
+
+<!-- ===== HEADER + NAV ===== -->
+<header class="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-outline-variant">
+  <div class="max-w-md mx-auto px-page-margin pt-gutter-md pb-gutter-sm">
+    <div class="flex items-center gap-gutter-md">
+      <div class="w-10 h-10 rounded-xl bg-light-primary text-white flex items-center justify-center shrink-0"><span class="material-symbols-outlined">inventory_2</span></div>
+      <div class="flex-1 min-w-0">
+        <h1 class="font-headline text-hmd text-on-surface leading-tight">Libby Packing Proof</h1>
+        <p id="hdrSub" class="text-body-sm text-on-surface-variant truncate">Riwayat video packing</p>
+      </div>
+      <button id="btnRefresh" class="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center" aria-label="Muat ulang">
+        <span id="refreshIcon" class="material-symbols-outlined">refresh</span>
+      </button>
+    </div>
+    <nav class="mt-gutter-md grid grid-cols-3 gap-gutter-xs bg-surface-container rounded-full p-gutter-xs">
+      <a href="recording-packing.html" class="flex items-center justify-center gap-1 py-2 rounded-full text-on-surface-variant text-llg"><span class="material-symbols-outlined text-[18px]">videocam</span>Rekam</a>
+      <a href="riwayat_log_video.html" class="flex items-center justify-center gap-1 py-2 rounded-full bg-light-primary text-white text-llg"><span class="material-symbols-outlined text-[18px]">history</span>Riwayat</a>
+      <a href="admin_panel_pengaturan.html" class="flex items-center justify-center gap-1 py-2 rounded-full text-on-surface-variant text-llg"><span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>Admin</a>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-md mx-auto px-page-margin pt-gutter-lg pb-gutter-xl space-y-gutter-lg">
+
+  <!-- KPI -->
+  <section class="grid grid-cols-2 gap-gutter-sm">
+    <div class="bg-white rounded-xl border border-outline-variant p-gutter-lg">
+      <div class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">movie</span><span id="kpiLabel" class="text-lmd">Video Hari Ini</span></div>
+      <p id="kpiTotal" class="mt-1 font-headline text-headline-lg">—</p>
+    </div>
+    <div class="bg-white rounded-xl border border-outline-variant p-gutter-lg">
+      <div class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">cloud_done</span><span class="text-lmd">Terunggah Drive</span></div>
+      <p id="kpiPct" class="mt-1 font-headline text-headline-lg text-light-success">—</p>
+    </div>
+  </section>
+
+  <!-- Filter tanggal & station -->
+  <section class="grid grid-cols-2 gap-gutter-sm">
+    <label class="block">
+      <span class="text-lmd text-on-surface-variant">Tanggal</span>
+      <input id="fDate" type="date" class="mt-1 w-full h-11 rounded-xl border-outline-variant bg-white text-body-md focus:border-light-primary focus:ring-light-primary">
+    </label>
+    <label class="block">
+      <span class="text-lmd text-on-surface-variant">Station</span>
+      <select id="fStation" class="mt-1 w-full h-11 rounded-xl border-outline-variant bg-white text-body-md focus:border-light-primary focus:ring-light-primary"></select>
+    </label>
+  </section>
+
+  <!-- Search -->
+  <label class="flex items-center gap-gutter-sm bg-white border border-outline-variant rounded-xl px-gutter-md h-12 focus-within:border-light-primary">
+    <span class="material-symbols-outlined text-on-surface-variant">search</span>
+    <input id="fSearch" class="flex-1 min-w-0 border-0 p-0 focus:ring-0 bg-transparent text-body-md" placeholder="Cari resi, packer, atau produk" autocomplete="off" spellcheck="false">
+    <button id="btnClearSearch" class="hidden w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center" aria-label="Hapus pencarian"><span class="material-symbols-outlined text-[18px]">close</span></button>
+  </label>
+
+  <!-- Chip filter -->
+  <div id="chips" class="flex gap-gutter-sm overflow-x-auto no-scrollbar -mx-page-margin px-page-margin">
+    <button data-f="all" class="chip shrink-0 h-9 px-gutter-lg rounded-full border text-llg">Semua (<span id="cAll">0</span>)</button>
+    <button data-f="ok" class="chip shrink-0 h-9 px-gutter-lg rounded-full border text-llg">Tersimpan (<span id="cOk">0</span>)</button>
+    <button data-f="check" class="chip shrink-0 h-9 px-gutter-lg rounded-full border text-llg">Perlu Cek (<span id="cCheck">0</span>)</button>
+  </div>
+
+  <!-- Daftar log -->
+  <section id="list" class="space-y-gutter-md"></section>
+  <p id="footNote" class="text-body-sm text-on-surface-variant text-center"></p>
+</main>
+
+<!-- Dialog putar video -->
+<div id="videoModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-page-margin">
+  <div class="w-full max-w-md bg-surface rounded-2xl overflow-hidden">
+    <div class="flex items-center justify-between px-gutter-lg py-gutter-md">
+      <div class="min-w-0">
+        <p class="text-lmd text-on-surface-variant">Video Packing</p>
+        <p id="vmResi" class="font-mono text-tmd truncate"></p>
+      </div>
+      <button id="vmClose" class="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="relative bg-black aspect-video">
+      <iframe id="vmFrame" class="absolute inset-0 w-full h-full" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    </div>
+    <div class="p-gutter-lg grid grid-cols-2 gap-gutter-sm">
+      <a id="vmOpen" href="#" target="_blank" rel="noopener" class="h-11 rounded-xl border border-outline-variant text-llg flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[20px]">open_in_new</span>Buka di Drive</a>
+      <button id="vmCopy" class="h-11 rounded-xl bg-primary-container text-on-primary-container text-llg flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[20px]">content_copy</span>Salin Link</button>
+    </div>
+    <p class="px-gutter-lg pb-gutter-lg text-body-sm text-on-surface-variant">Jika video tidak tampil, akun Google di HP ini belum punya akses ke folder video. Gunakan "Buka di Drive" dengan akun yang punya akses.</p>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script src="config.js"></script>
+<script>
+/* ================= HELPER ================= */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDur(sec){ sec = Math.max(0, Math.floor(sec)); return pad(Math.floor(sec/60)) + ':' + pad(sec%60); }
+function readJSON(key, def){ try{ return JSON.parse(localStorage.getItem(key)) ?? def; }catch(e){ return def; } }
+function todayStr(){ const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+
+let toastT;
+function toast(msg, type='info'){
+  const cls = {info:'bg-inverse-surface text-inverse-on-surface', success:'bg-light-success text-white', warn:'bg-light-warning text-white', error:'bg-light-error text-white'}[type] || '';
+  const t = $('toast');
+  t.className = `fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-32px)] max-w-md px-gutter-lg py-gutter-md rounded-xl shadow-lg text-body-md ${cls}`;
+  t.textContent = msg;
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 3500);
+}
+
+async function gasGet(action, params={}){
+  const u = new URL(CONFIG.GAS_URL);
+  u.searchParams.set('action', action);
+  u.searchParams.set('token', CONFIG.API_TOKEN);
+  Object.entries(params).forEach(([k,v]) => { if(v !== undefined && v !== null && v !== '') u.searchParams.set(k, v); });
+  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 25000);
+  try{
+    const r = await fetch(u.toString(), {redirect:'follow', signal: ctrl.signal});
+    const j = await r.json();
+    if(!j.success) throw new Error(j.error || j.message || 'Permintaan gagal');
+    return j;
+  }catch(e){
+    if(e.name === 'AbortError') throw new Error('Server tidak merespons (timeout)');
+    throw e;
+  }finally{ clearTimeout(to); }
+}
+
+/* ================= STATE ================= */
+const setup = readJSON('setupData', null);
+const state = { rows: [], filter: 'all', loading: false, current: null };
+
+/* ================= KLASIFIKASI LOG ================= */
+function fmtTs(ts){
+  const m = String(ts || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  if(!m) return {date: String(ts || '-'), time: ''};
+  return {date: `${m[3]}/${m[2]}/${m[1]}`, time: `${m[4]}:${m[5]}`};
+}
+function fmtDurasi(v){
+  if(v === '' || v === null || v === undefined) return '-';
+  if(!isNaN(Number(v))) return fmtDur(Number(v));
+  return String(v);
+}
+function driveId(link){
+  const s = String(link || '');
+  const m = s.match(/\/d\/([^/?#]+)/) || s.match(/[?&]id=([^&#]+)/);
+  return m ? m[1] : '';
+}
+function classify(r, dupSet){
+  const uploadFail = !r.linkVideo || /gagal|error|fail/i.test(String(r.uploadStatus || '')) || !!r.error;
+  const isDup = dupSet.has(String(r.resi || '').toUpperCase());
+  const short = /kurang/i.test(String(r.catatan || ''));
+  let badge = ['Tersimpan', 'bg-success-container text-light-success', 'check_circle'];
+  if(uploadFail) badge = ['Gagal Unggah', 'bg-error-container text-light-error', 'error'];
+  else if(isDup) badge = ['Resi Duplikat', 'bg-warning-container text-light-warning', 'content_copy'];
+  else if(short) badge = ['Item Kurang', 'bg-warning-container text-light-warning', 'report_problem'];
+  return {ok: !uploadFail, check: uploadFail || isDup || short, badge, uploadFail};
+}
+
+/* ================= RENDER ================= */
+function renderChips(){
+  document.querySelectorAll('.chip').forEach(b => {
+    const on = b.dataset.f === state.filter;
+    b.className = 'chip shrink-0 h-9 px-gutter-lg rounded-full border text-llg ' +
+      (on ? 'bg-light-primary border-light-primary text-white' : 'bg-white border-outline-variant text-on-surface-variant');
+  });
+}
+
+function render(){
+  const q = $('fSearch').value.trim().toLowerCase();
+  $('btnClearSearch').classList.toggle('hidden', !q);
+
+  const cnt = {};
+  state.rows.forEach(r => { const k = String(r.resi || '').toUpperCase(); if(k) cnt[k] = (cnt[k] || 0) + 1; });
+  const dupSet = new Set(Object.keys(cnt).filter(k => cnt[k] > 1));
+
+  const items = state.rows.map(r => ({r, c: classify(r, dupSet)}));
+  const total = items.length, okN = items.filter(x => x.c.ok).length, checkN = items.filter(x => x.c.check).length;
+
+  $('kpiLabel').textContent = $('fDate').value === todayStr() ? 'Video Hari Ini' : 'Video Tanggal Ini';
+  $('kpiTotal').textContent = state.loading && !total ? '…' : total;
+  $('kpiPct').textContent = total ? Math.round(okN / total * 100) + '%' : (state.loading ? '…' : '—');
+  $('cAll').textContent = total; $('cOk').textContent = okN; $('cCheck').textContent = checkN;
+  renderChips();
+
+  let view = items;
+  if(state.filter === 'ok') view = view.filter(x => x.c.ok && !x.c.check);
+  if(state.filter === 'check') view = view.filter(x => x.c.check);
+  if(q) view = view.filter(({r}) => [r.resi, r.user, r.produk, r.station, r.catatan].some(v => String(v || '').toLowerCase().includes(q)));
+
+  const list = $('list');
+  if(state.loading && !total){
+    list.innerHTML = [1,2,3].map(() => '<div class="h-36 rounded-xl bg-surface-container animate-pulse"></div>').join('');
+    $('footNote').textContent = '';
+    return;
+  }
+  if(!view.length){
+    list.innerHTML = `<div class="bg-white rounded-xl border border-outline-variant p-gutter-xl text-center text-on-surface-variant">
+      <span class="material-symbols-outlined text-[40px]">video_library</span>
+      <p class="mt-2 text-body-md">${total ? 'Tidak ada video yang cocok dengan filter.' : 'Belum ada video untuk tanggal ini.'}</p></div>`;
+    $('footNote').textContent = '';
+    return;
+  }
+
+  list.innerHTML = view.map(({r, c}) => {
+    const t = fmtTs(r.timestamp);
+    const [bTxt, bCls, bIc] = c.badge;
+    const warnBorder = c.check ? (c.uploadFail ? 'border-light-error' : 'border-light-warning') : 'border-outline-variant';
+    const hasLink = !!r.linkVideo;
+    const i = state.rows.indexOf(r);
+    return `
+    <article class="bg-white rounded-xl border ${warnBorder} p-gutter-lg">
+      <div class="flex items-start justify-between gap-gutter-sm">
+        <div class="min-w-0">
+          <p class="font-mono text-tmd break-all">${esc(r.resi || '-')}</p>
+          <p class="mt-0.5 text-body-sm text-on-surface-variant">${esc(t.date)}${t.time ? ' · ' + esc(t.time) : ''} · Durasi ${esc(fmtDurasi(r.durasi))}</p>
+        </div>
+        <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-lmd ${bCls}"><span class="material-symbols-outlined text-[14px]">${bIc}</span>${bTxt}</span>
+      </div>
+      <p class="mt-gutter-sm text-body-md"><span class="text-on-surface-variant">Packer:</span> ${esc(r.user || '-')}${r.station ? ' <span class="text-on-surface-variant">·</span> ' + esc(r.station) : ''}</p>
+      ${r.produk ? `<p class="text-body-sm text-on-surface-variant">${esc(r.produk)}</p>` : ''}
+      ${r.catatan ? `<p class="mt-gutter-sm rounded-lg px-gutter-sm py-gutter-xs bg-surface-container text-body-sm">${esc(r.catatan)}</p>` : ''}
+      ${r.error ? `<p class="mt-gutter-sm rounded-lg px-gutter-sm py-gutter-xs bg-error-container text-on-error-container text-body-sm">${esc(r.error)}</p>` : ''}
+      <div class="mt-gutter-md grid grid-cols-2 gap-gutter-sm">
+        <button data-play="${i}" ${hasLink ? '' : 'disabled'} class="h-10 rounded-xl bg-light-primary text-white text-llg flex items-center justify-center gap-1 disabled:opacity-40"><span class="material-symbols-outlined text-[20px] fill-1">play_arrow</span>Putar Video</button>
+        <button data-copy="${i}" ${hasLink ? '' : 'disabled'} class="h-10 rounded-xl border border-outline-variant text-llg flex items-center justify-center gap-1 disabled:opacity-40"><span class="material-symbols-outlined text-[20px]">content_copy</span>Salin Link Drive</button>
+      </div>
+    </article>`;
+  }).join('');
+  $('footNote').textContent = `Menampilkan ${view.length} dari ${total} video (maks. 100 terbaru).`;
+}
+
+/* ================= LOAD DATA ================= */
+async function load(){
+  if(!window.CONFIG || !CONFIG.GAS_URL){ toast('config.js tidak ditemukan atau GAS_URL kosong', 'error'); return; }
+  if(state.loading) return;
+  state.loading = true; state.rows = [];
+  $('refreshIcon').classList.add('animate-spin');
+  render();
+  try{
+    const res = await gasGet('getScanLog', {limit: 100, station: $('fStation').value, date: $('fDate').value});
+    state.rows = Array.isArray(res.data) ? res.data : [];
+  }catch(e){
+    toast('Gagal memuat riwayat: ' + e.message, 'error');
+  }finally{
+    state.loading = false;
+    $('refreshIcon').classList.remove('animate-spin');
+    render();
+  }
+}
+
+/* ================= SALIN & PUTAR ================= */
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(_){}
+    ta.remove();
+  }
+  toast('Link Drive disalin', 'success');
+}
+function openVideo(r){
+  state.current = r;
+  const id = driveId(r.linkVideo);
+  $('vmResi').textContent = r.resi || '';
+  $('vmOpen').href = r.linkVideo;
+  $('vmFrame').src = id ? `https://drive.google.com/file/d/${id}/preview` : r.linkVideo;
+  $('videoModal').classList.remove('hidden');
+}
+function closeVideo(){
+  $('videoModal').classList.add('hidden');
+  $('vmFrame').src = 'about:blank';
+  state.current = null;
+}
+$('list').addEventListener('click', e => {
+  const play = e.target.closest('[data-play]');
+  const copy = e.target.closest('[data-copy]');
+  if(play){ const r = state.rows[play.dataset.play]; if(r && r.linkVideo) openVideo(r); }
+  if(copy){ const r = state.rows[copy.dataset.copy]; if(r && r.linkVideo) copyText(r.linkVideo); }
+});
+$('vmClose').onclick = closeVideo;
+$('videoModal').addEventListener('click', e => { if(e.target.id === 'videoModal') closeVideo(); });
+$('vmCopy').onclick = () => { if(state.current) copyText(state.current.linkVideo); };
+
+/* ================= FILTER ================= */
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip');
+  if(!b) return;
+  state.filter = b.dataset.f; render();
+});
+let searchT;
+$('fSearch').addEventListener('input', () => { clearTimeout(searchT); searchT = setTimeout(render, 150); });
+$('btnClearSearch').onclick = () => { $('fSearch').value = ''; render(); };
+$('fDate').addEventListener('change', load);
+$('fStation').addEventListener('change', load);
+$('btnRefresh').onclick = load;
+
+/* ================= INIT ================= */
+(function init(){
+  if(setup) $('hdrSub').textContent = `${setup.name} · ${setup.station}`;
+  const stations = (window.CONFIG && CONFIG.STATIONS) || [];
+  $('fStation').innerHTML = '<option value="">Semua station</option>' + stations.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  $('fDate').value = todayStr();
+  render();
+  load();
+})();
+</script>
+</body>
+</html>
